@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastro de Aluno</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --accent: #c8f135;
+      --accent2: #3dffc0;
+      --text: #f0f0f0;
+      --muted: #666;
+      --error: #ff4d6d;
+      --success: #3dffc0;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(200,241,53,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 10% 80%, rgba(61,255,192,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      margin-bottom: 2.5rem;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tag::before {
+      content: '';
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin-top: 0.6rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .field {
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    label .req {
+      color: var(--accent);
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    input, select {
+      width: 100%;
+      background: #111;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(200,241,53,0.08);
+    }
+
+    input.invalid { border-color: var(--error); }
+    input.valid   { border-color: #2a3d1a; }
+
+    select option { background: #111; }
+
+    .hint {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      min-height: 1rem;
+      transition: color 0.2s;
+    }
+
+    .hint.error { color: var(--error); }
+    .hint.ok    { color: var(--success); }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.85rem 1.5rem;
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover  { background: #d4f752; }
+    .btn:active { transform: scale(0.98); }
+
+    .success-msg {
+      display: none;
+      margin-top: 1.2rem;
+      padding: 1rem;
+      border: 1px solid var(--success);
+      background: rgba(61,255,192,0.05);
+      border-radius: 2px;
+      font-size: 0.8rem;
+      color: var(--success);
+      line-height: 1.6;
+    }
+
+    .success-msg strong { display: block; margin-bottom: 0.3rem; font-size: 0.85rem; }
+
+    .footer-note {
+      margin-top: 1.5rem;
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    .counter {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="container">
+  <div class="header">
+    <div class="tag">Sistema Escolar</div>
+    <h1>Cadastro de <span>Aluno</span></h1>
+    <p class="subtitle">Preencha todos os campos obrigatórios (<span style="color:var(--accent)">✦</span>) para registrar o aluno.</p>
+  </div>
+
+  <div class="card">
+    <form id="form" novalidate>
+
+      <div class="field">
+        <label>Nome Completo <span class="req">✦</span></label>
+        <input type="text" id="nome" placeholder="Ex: Ana Clara Ferreira" maxlength="80" autocomplete="off"/>
+        <div class="hint" id="nome-hint"></div>
+        <div class="counter" id="nome-counter">0/80</div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Data de Nascimento <span class="req">✦</span></label>
+          <input type="date" id="nascimento"/>
+          <div class="hint" id="nasc-hint"></div>
+        </div>
+        <div class="field">
+          <label>Sexo <span class="req">✦</span></label>
+          <select id="sexo">
+            <option value="">Selecione...</option>
+            <option value="M">Masculino</option>
+            <option value="F">Feminino</option>
+            <option value="O">Outro</option>
+          </select>
+          <div class="hint" id="sexo-hint"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>CPF <span class="req">✦</span></label>
+        <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" autocomplete="off"/>
+        <div class="hint" id="cpf-hint"></div>
+      </div>
+
+      <div class="field">
+        <label>E-mail <span class="req">✦</span></label>
+        <input type="email" id="email" placeholder="aluno@escola.com" autocomplete="off"/>
+        <div class="hint" id="email-hint"></div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Telefone</label>
+          <input type="text" id="telefone" placeholder="(11) 91234-5678" maxlength="15" autocomplete="off"/>
+          <div class="hint" id="tel-hint"></div>
+        </div>
+        <div class="field">
+          <label>Turma <span class="req">✦</span></label>
+          <select id="turma">
+            <option value="">Selecione...</option>
+            <option value="1A">1º Ano A</option>
+            <option value="1B">1º Ano B</option>
+            <option value="2A">2º Ano A</option>
+            <option value="2B">2º Ano B</option>
+            <option value="3A">3º Ano A</option>
+            <option value="3B">3º Ano B</option>
+          </select>
+          <div class="hint" id="turma-hint"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Matrícula <span class="req">✦</span></label>
+        <input type="text" id="matricula" placeholder="Ex: 2024001" maxlength="10" autocomplete="off"/>
+        <div class="hint" id="mat-hint"></div>
+      </div>
+
+      <button type="submit" class="btn">Cadastrar Aluno →</button>
+
+      <div class="success-msg" id="success">
+        <strong>✓ Aluno cadastrado com sucesso!</strong>
+        Registo guardado. Pode agora limpar o formulário para adicionar outro aluno.
+      </div>
+    </form>
+  </div>
+
+  <p class="footer-note">© 2024 Sistema de Gestão Escolar — validação client-side em JavaScript puro</p>
+</div>
+
+<script>
+  // ─── Utilities ───────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+
+  function setHint(id, msg, type = '') {
+    const el = $(id);
+    el.textContent = msg;
+    el.className = 'hint' + (type ? ' ' + type : '');
+  }
+
+  function setField(inputId, valid) {
+    const el = $(inputId);
+    el.classList.toggle('valid',   valid);
+    el.classList.toggle('invalid', !valid);
+    return valid;
+  }
+
+  // ─── Masks ────────────────────────────────────────────────────
+  $('cpf').addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+    else if (v.length > 3) v = v.replace(/(\d{3})(\d{0,3})/, '$1.$2');
+    this.value = v;
+  });
+
+  $('telefone').addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 6) v = v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+    else if (v.length > 2) v = v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+    this.value = v;
+  });
+
+  $('nome').addEventListener('input', function () {
+    $('nome-counter').textContent = this.value.length + '/80';
+  });
+
+  // ─── Validators ───────────────────────────────────────────────
+  function validarNome() {
+    const v = $('nome').value.trim();
+    if (!v)               return setHint('nome-hint', 'Nome é obrigatório.', 'error'), setField('nome', false);
+    if (v.length < 3)     return setHint('nome-hint', 'Nome muito curto.', 'error'),   setField('nome', false);
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$/.test(v))
+                          return setHint('nome-hint', 'Apenas letras e espaços.', 'error'), setField('nome', false);
+    if (!v.includes(' ')) return setHint('nome-hint', 'Insira nome e sobrenome.', 'error'), setField('nome', false);
+    setHint('nome-hint', '✓ Nome válido.', 'ok');
+    return setField('nome', true);
+  }
+
+  function validarNascimento() {
+    const v = $('nascimento').value;
+    if (!v) return setHint('nasc-hint', 'Data obrigatória.', 'error'), setField('nascimento', false);
+    const nasc = new Date(v);
+    const hoje = new Date();
+    const idade = hoje.getFullYear() - nasc.getFullYear();
+    if (nasc > hoje) return setHint('nasc-hint', 'Data inválida.', 'error'), setField('nascimento', false);
+    if (idade < 3)   return setHint('nasc-hint', 'Idade mínima: 3 anos.', 'error'), setField('nascimento', false);
+    if (idade > 100) return setHint('nasc-hint', 'Data improvável.', 'error'), setField('nascimento', false);
+    setHint('nasc-hint', `✓ ${idade} anos.`, 'ok');
+    return setField('nascimento', true);
+  }
+
+  function validarSexo() {
+    const v = $('sexo').value;
+    if (!v) return setHint('sexo-hint', 'Selecione.', 'error'), false;
+    setHint('sexo-hint', '✓', 'ok');
+    return true;
+  }
+
+  function validarCPF() {
+    const raw = $('cpf').value.replace(/\D/g, '');
+    if (raw.length !== 11) return setHint('cpf-hint', 'CPF inválido (11 dígitos).', 'error'), setField('cpf', false);
+    if (/^(\d)\1{10}$/.test(raw)) return setHint('cpf-hint', 'CPF inválido.', 'error'), setField('cpf', false);
+
+    let s = 0;
+    for (let i = 0; i < 9; i++) s += +raw[i] * (10 - i);
+    let r = (s * 10) % 11;
+    if (r === 10 || r === 11) r = 0;
+    if (r !== +raw[9]) return setHint('cpf-hint', 'CPF inválido.', 'error'), setField('cpf', false);
+
+    s = 0;
+    for (let i = 0; i < 10; i++) s += +raw[i] * (11 - i);
+    r = (s * 10) % 11;
+    if (r === 10 || r === 11) r = 0;
+    if (r !== +raw[10]) return setHint('cpf-hint', 'CPF inválido.', 'error'), setField('cpf', false);
+
+    setHint('cpf-hint', '✓ CPF válido.', 'ok');
+    return setField('cpf', true);
+  }
+
+  function validarEmail() {
+    const v = $('email').value.trim();
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!v)        return setHint('email-hint', 'E-mail obrigatório.', 'error'), setField('email', false);
+    if (!re.test(v)) return setHint('email-hint', 'E-mail inválido.', 'error'), setField('email', false);
+    setHint('email-hint', '✓ E-mail válido.', 'ok');
+    return setField('email', true);
+  }
+
+  function validarTelefone() {
+    const v = $('telefone').value.replace(/\D/g, '');
+    if (v && v.length < 10) return setHint('tel-hint', 'Telefone inválido.', 'error'), setField('telefone', false);
+    if (v) setHint('tel-hint', '✓ OK.', 'ok'), setField('telefone', true);
+    else   setHint('tel-hint', ''),             $('telefone').classList.remove('valid','invalid');
+    return true; // campo opcional
+  }
+
+  function validarTurma() {
+    const v = $('turma').value;
+    if (!v) return setHint('turma-hint', 'Selecione.', 'error'), false;
+    setHint('turma-hint', '✓', 'ok');
+    return true;
+  }
+
+  function validarMatricula() {
+    const v = $('matricula').value.trim();
+    if (!v)           return setHint('mat-hint', 'Matrícula obrigatória.', 'error'), setField('matricula', false);
+    if (!/^\d{4,10}$/.test(v)) return setHint('mat-hint', 'Apenas números (4-10 dígitos).', 'error'), setField('matricula', false);
+    setHint('mat-hint', '✓ Matrícula válida.', 'ok');
+    return setField('matricula', true);
+  }
+
+  // ─── Live validation ──────────────────────────────────────────
+  $('nome').addEventListener('blur',        validarNome);
+  $('nascimento').addEventListener('change', validarNascimento);
+  $('sexo').addEventListener('change',       validarSexo);
+  $('cpf').addEventListener('blur',          validarCPF);
+  $('email').addEventListener('blur',        validarEmail);
+  $('telefone').addEventListener('blur',     validarTelefone);
+  $('turma').addEventListener('change',      validarTurma);
+  $('matricula').addEventListener('blur',    validarMatricula);
+
+  // ─── Submit ───────────────────────────────────────────────────
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const ok = [
+      validarNome(),
+      validarNascimento(),
+      validarSexo(),
+      validarCPF(),
+      validarEmail(),
+      validarTelefone(),
+      validarTurma(),
+      validarMatricula()
+    ].every(Boolean);
+
+    const msg = $('success');
+    if (ok) {
+      msg.style.display = 'block';
+      setTimeout(() => msg.style.display = 'none', 5000);
+      // Aqui você faria: fetch('/api/alunos', { method: 'POST', body: ... })
+    } else {
+      msg.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>
